@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A beautiful To-Do Web App to organize, manage and track your daily tasks with ease.">
+    <title>TaskFlow — Smart To-Do App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fa-solid fa-check-double"></i>
+                <span>TaskFlow</span>
+            </div>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="sidebar-section">
+            <h3 class="sidebar-label">Filters</h3>
+            <ul class="filter-list" id="filterList">
+                <li class="filter-item active" data-filter="all">
+                    <i class="fa-solid fa-inbox"></i>
+                    <span>All Tasks</span>
+                    <span class="badge" id="badgeAll">0</span>
+                </li>
+                <li class="filter-item" data-filter="active">
+                    <i class="fa-solid fa-circle-dot"></i>
+                    <span>Active</span>
+                    <span class="badge" id="badgeActive">0</span>
+                </li>
+                <li class="filter-item" data-filter="completed">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Completed</span>
+                    <span class="badge" id="badgeCompleted">0</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-header">
+                <h3 class="sidebar-label">My Lists</h3>
+                <button class="btn-icon" id="addListBtn" aria-label="Add new list">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+            </div>
+            <ul class="lists-list" id="listsContainer">
+                <!-- Lists rendered by JS -->
+            </ul>
+            <div class="add-list-form hidden" id="addListForm">
+                <input type="text" id="newListInput" placeholder="List name..." maxlength="25">
+                <div class="add-list-actions">
+                    <button class="btn-sm btn-primary" id="confirmAddList">Add</button>
+                    <button class="btn-sm btn-ghost" id="cancelAddList">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Overlay for mobile sidebar -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <main class="main" id="main">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="btn-icon hamburger" id="hamburgerBtn" aria-label="Open sidebar">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <h1 class="page-title" id="pageTitle">All Tasks</h1>
+            </div>
+            <div class="topbar-right">
+                <div class="search-box" id="searchBox">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput" placeholder="Search tasks...">
+                </div>
+                <button class="btn-primary btn-add-task" id="openAddTask">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Add Task</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Task Stats -->
+        <div class="task-stats" id="taskStats">
+            <div class="stat-card">
+                <div class="stat-icon stat-total"><i class="fa-solid fa-layer-group"></i></div>
+                <div class="stat-info">
+                    <span class="stat-number" id="statTotal">0</span>
+                    <span class="stat-label">Total</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon stat-active"><i class="fa-solid fa-spinner"></i></div>
+                <div class="stat-info">
+                    <span class="stat-number" id="statActive">0</span>
+                    <span class="stat-label">Active</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon stat-done"><i class="fa-solid fa-check"></i></div>
+                <div class="stat-info">
+                    <span class="stat-number" id="statDone">0</span>
+                    <span class="stat-label">Done</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon stat-overdue"><i class="fa-solid fa-clock"></i></div>
+                <div class="stat-info">
+                    <span class="stat-number" id="statOverdue">0</span>
+                    <span class="stat-label">Overdue</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks Container -->
+        <div class="tasks-container" id="tasksContainer">
+            <!-- Empty state -->
+            <div class="empty-state" id="emptyState">
+                <div class="empty-icon">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                </div>
+                <h2>No tasks yet</h2>
+                <p>Click "Add Task" to create your first task and start getting things done!</p>
+            </div>
+            <!-- Task cards rendered by JS -->
+        </div>
+    </main>
+
+    <!-- Add/Edit Task Modal -->
+    <div class="modal-overlay" id="taskModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Task</h2>
+                <button class="btn-icon" id="closeModal" aria-label="Close modal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form class="modal-body" id="taskForm">
+                <input type="hidden" id="taskId">
+                <div class="form-group">
+                    <label for="taskTitleInput">Title <span class="required">*</span></label>
+                    <input type="text" id="taskTitleInput" placeholder="What needs to be done?" required maxlength="100">
+                </div>
+                <div class="form-group">
+                    <label for="taskDescInput">Description</label>
+                    <textarea id="taskDescInput" placeholder="Add some details..." rows="3" maxlength="300"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="taskDateInput"><i class="fa-regular fa-calendar"></i> Date</label>
+                        <input type="date" id="taskDateInput">
+                    </div>
+                    <div class="form-group">
+                        <label for="taskTimeInput"><i class="fa-regular fa-clock"></i> Time</label>
+                        <input type="time" id="taskTimeInput">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="taskPriority">Priority</label>
+                        <select id="taskPriority">
+                            <option value="low">🟢 Low</option>
+                            <option value="medium" selected>🟡 Medium</option>
+                            <option value="high">🔴 High</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskList">List</label>
+                        <select id="taskList">
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-ghost" id="cancelTask">Cancel</button>
+                    <button type="submit" class="btn-primary" id="saveTask">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2>Delete Task</h2>
+                <button class="btn-icon close-delete-modal" aria-label="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this task? This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-ghost close-delete-modal">Cancel</button>
+                <button class="btn-danger" id="confirmDelete">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
